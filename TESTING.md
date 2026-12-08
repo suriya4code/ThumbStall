@@ -56,6 +56,7 @@ target Chrome so the emulator can run this list.)
 - [ ] Tap a chip (5/10/15 min) after countdown → pause activity closes, app opens
 - [ ] While budget active, reopening the same app does NOT show pause
 - [ ] After budget expires, reopening the app shows pause again
+- [ ] Stay in the app until the budget expires → pause appears on its own, once
 - [ ] Budget is per-app: budget on Chrome doesn't affect Instagram
 
 ## Snooze
@@ -65,6 +66,7 @@ target Chrome so the emulator can run this list.)
 - [ ] Selecting an option and tapping Snooze closes the sheet
 - [ ] During snooze, no apps are paused (all selected apps open normally)
 - [ ] After snooze expires, protection resumes and apps are paused again
+- [ ] Snooze expires while a target app is in front → pause appears on its own
 - [ ] "Turn off" requires typing a reason and waiting 24 seconds
 - [ ] Reboot during snooze → snooze continues, protection resumes after expiry
 

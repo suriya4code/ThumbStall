@@ -2,6 +2,12 @@
 
 All notable changes to ThumbStall will be documented in this file.
 
+## [0.1.2] - 2026-12-07
+
+### Fixed
+- Pause screen now comes back when a session budget (5/10/15 min) runs out while you are still in the app — before, it only returned the next time you opened it
+- Same for snooze: when it ends while a paused app is in front, the pause screen appears
+
 ## [0.1.1] - 2026-11-05
 
 ### Fixed

@@ -29,7 +29,9 @@ class ForegroundPoller(context: Context) {
     /** Wall-clock start of the next query window. Backdate the first query by 2 s. */
     private var windowStart: Long = System.currentTimeMillis() - FIRST_WINDOW_BACKDATE_MS
 
-    private var lastPackage: String? = null
+    /** The package currently in front, as of the last successful poll. */
+    var lastPackage: String? = null
+        private set
 
     /** Returns a new foreground package change, or null when nothing changed. */
     fun poll(): ForegroundEvent? {

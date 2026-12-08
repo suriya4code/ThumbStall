@@ -47,6 +47,16 @@ class BudgetTrackerTest {
     }
 
     @Test
+    fun `consumeExpired fires exactly once after the budget runs out`() {
+        val tracker = BudgetTracker()
+        assertFalse(tracker.consumeExpired("com.example", nowElapsedMs = 1000L)) // never granted
+        tracker.grant("com.example", durationMs = 60_000L, nowElapsedMs = 1000L)
+        assertFalse(tracker.consumeExpired("com.example", nowElapsedMs = 30_000L)) // still running
+        assertTrue(tracker.consumeExpired("com.example", nowElapsedMs = 61_000L))
+        assertFalse(tracker.consumeExpired("com.example", nowElapsedMs = 62_000L)) // already consumed
+    }
+
+    @Test
     fun `remainingMs returns correct value`() {
         val tracker = BudgetTracker()
         tracker.grant("com.example", durationMs = 60_000L, nowElapsedMs = 1000L)

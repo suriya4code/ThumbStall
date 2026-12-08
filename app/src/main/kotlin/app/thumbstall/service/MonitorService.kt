@@ -18,6 +18,7 @@ import app.thumbstall.EssentialApps
 import app.thumbstall.ThumbStallApp
 import app.thumbstall.ui.HealthCheck
 import app.thumbstall.R
+import app.thumbstall.core.ForegroundEvent
 import app.thumbstall.core.OpenTracker
 import app.thumbstall.core.OverlayGate
 import app.thumbstall.core.PauseConfig
@@ -51,6 +52,7 @@ class MonitorService : Service() {
     private var pauseRules: PauseRules = PauseRules()
     private var pollCount = 0
     private var snoozeState: SnoozeState? = null
+    private var wasSnoozed = false
 
     private lateinit var settingsStore: SettingsStore
     private lateinit var db: AppDatabase
@@ -129,18 +131,31 @@ class MonitorService : Service() {
                     HealthCheck.recordAlive(this@MonitorService)
                 }
 
-                poller.poll()?.let { event ->
+                val nowElapsed = SystemClock.elapsedRealtime()
+                val budgetTracker = ThumbStallApp.get().budgetTracker
+                val snoozed = SnoozeCalc.isActive(snoozeState, nowElapsed)
+                val snoozeEnded = wasSnoozed && !snoozed
+                wasSnoozed = snoozed
+
+                // The poller only reports foreground *changes*. When a budget or snooze runs
+                // out while the app is still in front, no change is coming, so raise the event
+                // ourselves. consumeExpired runs every tick so a stale budget can't fire later.
+                val polled = poller.poll()
+                val current = poller.lastPackage
+                val budgetEnded = current != null && budgetTracker.consumeExpired(current, nowElapsed)
+                val raised = polled ?: current
+                    ?.takeIf { budgetEnded || snoozeEnded }
+                    ?.let { ForegroundEvent(it, nowElapsed) }
+
+                raised?.let { event ->
                     Log.d(TAG, "foreground: ${event.packageName}")
                     try {
-                        val nowElapsed = SystemClock.elapsedRealtime()
-
                         // Skip all pauses during snooze
-                        if (SnoozeCalc.isActive(snoozeState, nowElapsed)) {
+                        if (snoozed) {
                             return@let
                         }
 
                         // Skip pause if this package has active budget
-                        val budgetTracker = ThumbStallApp.get().budgetTracker
                         if (budgetTracker.hasActiveBudget(event.packageName, nowElapsed)) {
                             return@let
                         }
